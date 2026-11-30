@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>از کبوترها حمایت کنیم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#1f2a37; --muted:#5b6776;
+  --line:#d9dfe7; --veil1:rgba(243,245,248,.62); --veil2:rgba(243,245,248,.12); --accent:#2f6f73; --sheen1:#2f8f83; --sheen2:#7a5fb0; --sheen3:#3b82c4;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141a22; --surface:#1c242e; --ink:#e8edf3; --muted:#a2adba;
+    --line:#2d3946; --veil1:rgba(20,26,34,.66); --veil2:rgba(20,26,34,.16); --accent:#6cc4c0; --sheen1:#3fb3a3; --sheen2:#9b84d6; --sheen3:#5aa3e0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141a22; --surface:#1c242e; --ink:#e8edf3; --muted:#a2adba;
+  --line:#2d3946; --veil1:rgba(20,26,34,.66); --veil2:rgba(20,26,34,.16); --accent:#6cc4c0; --sheen1:#3fb3a3; --sheen2:#9b84d6; --sheen3:#5aa3e0;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;line-height:1.9;font-size:17px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--sheen3);outline-offset:3px;border-radius:6px}
+
+/* hero: the pigeon's neck sheen is the one memorable thing */
+.hero{margin-top:18px;padding:56px 32px;border-radius:22px;overflow:hidden;background:linear-gradient(to left,var(--veil1),var(--veil2)),url("pigeons.jpg") center 40%/cover no-repeat;display:grid;grid-template-columns:1fr 220px;gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.35;margin:0 0 16px;font-weight:800;text-shadow:0 1px 12px var(--bg)}
+.hero p{margin:0;color:var(--ink);max-width:34em;font-size:19px;text-shadow:0 1px 10px var(--bg)}
+.sheen{width:220px;height:220px;border-radius:50%;
+  background:conic-gradient(from 20deg,var(--sheen1),var(--sheen3),var(--sheen2),var(--sheen1));
+  animation:turn 14s linear infinite;
+  box-shadow:inset 0 0 0 14px var(--bg),inset 0 0 0 16px var(--line)}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sheen{animation:none}}
+@media (max-width:640px){.hero{grid-template-columns:1fr;padding:36px 20px}.sheen{width:130px;height:130px;order:-1}}
+
+section{padding:36px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;margin:0 0 18px;font-weight:800}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.fact h3{margin:0 0 6px;font-size:18px}
+.fact p{margin:0;color:var(--muted);font-size:16px}
+
+.pledge{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pledge label{display:flex;gap:12px;align-items:flex-start;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.pledge input{width:22px;height:22px;margin-top:6px;accent-color:var(--accent);flex:none}
+.pledge b{display:block}
+.pledge span{color:var(--muted);font-size:15px}
+.status{margin-top:18px;font-weight:600;min-height:2em}
+
+.note{background:var(--surface);border-inline-start:5px solid var(--sheen2);border-radius:10px;padding:16px 20px}
+footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+.theme{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;
+  padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;float:left;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="theme" id="theme" type="button">تغییر حالت روشن/تاریک</button>
+
+  <header class="hero">
+    <div>
+      <h1>کبوترها هم شهروند این شهرند</h1>
+      <p>این یک سایت آزمایشی است برای یادآوری اینکه کبوترها قرن‌هاست کنار ما زندگی می‌کنند و با کارهای کوچک می‌شود زندگی‌شان را امن‌تر کرد.</p>
+    </div>
+    <div class="sheen" role="img" aria-label="تصویر انتزاعی از رنگ‌های درخشان گردن کبوتر"></div>
+  </header>
+
+  <section>
+    <h2>چرا کبوترها ارزش توجه دارند؟</h2>
+    <div class="facts">
+      <div class="fact"><h3>همراه قدیمی انسان</h3><p>کبوتر هزاران سال است اهلی شده و زمانی نامه و پیام را میان شهرها می‌برد.</p></div>
+      <div class="fact"><h3>جفت‌های وفادار</h3><p>کبوترها معمولاً با یک جفت زندگی می‌کنند و هر دو والد از جوجه‌ها مراقبت می‌کنند.</p></div>
+      <div class="fact"><h3>مسیریاب‌های ماهر</h3><p>کبوتر نامه‌بر می‌تواند راه خانه را از فاصله‌های دور پیدا کند.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>چطور کمک کنیم؟</h2>
+    <p>هر کاری که انجام می‌دهید را تیک بزنید و ببینید چقدر پیش رفته‌اید.</p>
+    <ul class="pledge" id="pledge">
+      <li><label><input type="checkbox"><div><b>آب تمیز بگذارم</b><span>یک ظرف کم‌عمق آب، مخصوصاً در تابستان داغ و روزهای یخ‌بندان، خیلی کمک می‌کند.</span></div></label></li>
+      <li><label><input type="checkbox"><div><b>به‌جای نان، دانه بدهم</b><span>ارزن، گندم یا ذرت برای کبوتر مناسب‌تر از نان است. مقدار کم و تمیز کافی است.</span></div></label></li>
+      <li><label><input type="checkbox"><div><b>پرنده‌ی زخمی را رها نکنم</b><span>آرام او را در جعبه‌ای کارتنی با سوراخ‌های هوا بگذارم و به دامپزشک یا گروه نجات حیوانات خبر بدهم.</span></div></label></li>
+      <li><label><input type="checkbox"><div><b>نخ و سیم دور پاها را ببینم</b><span>نخ‌های درهم‌پیچیده می‌توانند به پای پرنده آسیب بزنند. اگر دیدم، کمک بگیرم تا با احتیاط باز شود.</span></div></label></li>
+      <li><label><input type="checkbox"><div><b>این صفحه را به یک نفر نشان بدهم</b><span>آگاهی ساده‌ترین شروع است.</span></div></label></li>
+    </ul>
+    <p class="status" id="status" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <div class="note">
+      <b>یادآوری:</b> این صفحه آزمایشی است و جایگزین نظر دامپزشک نیست. اگر پرنده‌ای به‌شدت آسیب دیده، زودتر به متخصص مراجعه کنید.
+    </div>
+  </section>
+
+  <footer>ساخته‌شده به‌عنوان نمونه‌ی آزمایشی. متن و رنگ‌ها را می‌شود هر وقت خواستید عوض کرد.</footer>
+</div>
+
+<script>
+(function(){
+  var boxes=document.querySelectorAll('#pledge input');
+  var status=document.getElementById('status');
+  var msgs=[
+    'اولین قدم را بردارید. هر تیک یک کمک است.',
+    'شروع خوبی بود.',
+    'خیلی عالی، ادامه بدهید.',
+    'تقریباً کامل شد.',
+    'فقط یک مورد مانده.',
+    'همه‌ی کارها را انجام دادید. کبوترها ممنون‌اند.'
+  ];
+  function update(){
+    var n=0;
+    for(var i=0;i<boxes.length;i++){ if(boxes[i].checked) n++; }
+    status.textContent=n+' از '+boxes.length+' کار انجام شد. '+msgs[n];
+  }
+  for(var i=0;i<boxes.length;i++){ boxes[i].addEventListener('change',update); }
+  update();
+
+  var btn=document.getElementById('theme');
+  var root=document.documentElement;
+  btn.addEventListener('click',function(){
+    var dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var cur=root.getAttribute('data-theme')||(dark?'dark':'light');
+    root.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>
