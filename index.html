@@ -75,24 +75,43 @@ h2{font-size:26px;margin:0 0 18px;font-weight:800}
 footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
 .theme{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;
   padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;float:left;margin-top:14px}
+
+
+.top-actions{display:flex;justify-content:flex-start; /* RTL: right side */ margin:12px 0 0}
+.signup-trigger{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.signup-overlay{position:fixed;inset:0;z-index:1000;background:rgba(8,15,24,.58);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.signup-overlay[hidden]{display:none}
+.signup-modal{position:relative;width:min(100%,520px);max-height:min(90vh,760px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px 22px 22px;box-shadow:0 20px 70px rgba(0,0,0,.28)}
+.signup-modal h2{padding-inline-end:34px;margin-top:0}
+.signup-close{position:absolute;top:10px;inset-inline-start:12px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);font-size:25px;line-height:1;cursor:pointer}
+body.modal-open{overflow:hidden}
+@media(max-width:480px){.signup-modal{padding:26px 16px 18px}.signup-modal .signups{overflow-x:auto}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <p style="margin:8px 0 0;text-align:center;font-size:14px;color:var(--muted)">طراح: Alidamavandi</p>
   <button class="theme" id="theme" type="button">تغییر حالت روشن/تاریک</button>
 
-  <section id="signup-section">
-    <h2>ثبت‌نام در سایت</h2>
-    <p>برای عضویت در جمع حامیان کبوترها، فرم زیر را پر کنید.</p>
-    <form class="contact" id="signup" novalidate>
-      <label>نام و نام خانوادگی<input type="text" id="s-name" autocomplete="name" required></label>
-      <label>شماره تماس<input type="tel" id="s-phone" autocomplete="tel" dir="ltr" required></label>
-      <label>ایمیل<input type="email" id="s-email" autocomplete="email" dir="ltr" required></label>
-      <button type="submit">ثبت‌نام</button>
-      <p class="msg" id="s-status" aria-live="polite"></p>
-    </form>
-    <div id="signups-list"></div>
-  </section>
+  <div class="top-actions">
+    <button class="signup-trigger" id="signup-open" type="button">ثبت‌نام</button>
+  </div>
+
+  <div class="signup-overlay" id="signup-overlay" hidden>
+    <section class="signup-modal" id="signup-section" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <button class="signup-close" id="signup-close" type="button" aria-label="بستن پنجره">×</button>
+      <h2 id="signup-title">ثبت‌نام در سایت</h2>
+      <p>برای عضویت در جمع حامیان کبوترها، فرم زیر را پر کنید.</p>
+      <form class="contact" id="signup" novalidate>
+        <label>نام و نام خانوادگی<input type="text" id="s-name" autocomplete="name" required></label>
+        <label>شماره تماس<input type="tel" id="s-phone" autocomplete="tel" dir="ltr" required></label>
+        <label>ایمیل<input type="email" id="s-email" autocomplete="email" dir="ltr" required></label>
+        <button type="submit">ثبت‌نام</button>
+        <p class="msg" id="s-status" aria-live="polite"></p>
+      </form>
+      <div id="signups-list"></div>
+    </section>
+  </div>
 
   <header class="hero">
     <div>
@@ -125,7 +144,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
   </section>
 
   <section id="contact-section">
-    <h2>تماس با ما</h2>
+    <h2>ارتباط با ما</h2>
     <p>پیشنهاد، سؤال یا خبری درباره‌ی کبوترها دارید؟ برایمان بنویسید.</p>
     <form class="contact" id="contact" novalidate>
       <label>نام<input type="text" id="c-name" autocomplete="name" required></label>
@@ -147,7 +166,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
     </div>
   </section>
 
-  <footer>ساخته‌شده به‌عنوان نمونه‌ی آزمایشی. متن و رنگ‌ها را می‌شود هر وقت خواستید عوض کرد.</footer>
+  <footer>طراح: Alidamavandi</footer>
 </div>
 
 <script>
@@ -208,6 +227,28 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
       document.execCommand('copy');
       cs.textContent='متن کپی شد. حالا آن را در برنامهی پیامک به شمارهی '+OWNER_PHONE+' بفرستید.';
     }
+  });
+
+  var signupOverlay=document.getElementById('signup-overlay');
+  var signupOpen=document.getElementById('signup-open');
+  var signupClose=document.getElementById('signup-close');
+  function openSignup(){
+    signupOverlay.hidden=false;
+    document.body.classList.add('modal-open');
+    document.getElementById('s-name').focus();
+  }
+  function closeSignup(){
+    signupOverlay.hidden=true;
+    document.body.classList.remove('modal-open');
+    signupOpen.focus();
+  }
+  signupOpen.addEventListener('click',openSignup);
+  signupClose.addEventListener('click',closeSignup);
+  signupOverlay.addEventListener('click',function(e){
+    if(e.target===signupOverlay) closeSignup();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!signupOverlay.hidden) closeSignup();
   });
 
   var sform=document.getElementById('signup');
@@ -273,6 +314,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
         sform.reset();
         sform.style.display='none';
         try{ localStorage.setItem('pigeon-signed-up','1'); }catch(e){}
+        closeSignup();
         loadList();
       }).catch(function(){
         sstatus.textContent='ثبت اطلاعات انجام نشد. دوباره تلاش کنید.';
@@ -282,6 +324,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
       sform.reset();
       sform.style.display='none';
       try{ localStorage.setItem('pigeon-signed-up','1'); }catch(e){}
+      closeSignup();
     }
   });
 
