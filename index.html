@@ -78,7 +78,13 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
 
 
 .top-actions{display:flex;justify-content:flex-start; /* RTL: right side */ margin:12px 0 0}
-.signup-trigger{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.signup-trigger{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:8px}
+.profile-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.8)}
+.profile-card{text-align:center;padding:8px 0 16px}
+.profile-card img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--line)}
+.profile-card p{margin:6px 0}
+.profile-edit{margin-top:12px}
+
 .signup-overlay{position:fixed;inset:0;z-index:1000;background:rgba(8,15,24,.58);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
 .signup-overlay[hidden]{display:none}
 .signup-modal{position:relative;width:min(100%,520px);max-height:min(90vh,760px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px 22px 22px;box-shadow:0 20px 70px rgba(0,0,0,.28)}
@@ -106,9 +112,11 @@ body.modal-open{overflow:hidden}
         <label>نام و نام خانوادگی<input type="text" id="s-name" autocomplete="name" required></label>
         <label>شماره تماس<input type="tel" id="s-phone" autocomplete="tel" dir="ltr" required></label>
         <label>ایمیل<input type="email" id="s-email" autocomplete="email" dir="ltr" required></label>
+        <label>عکس پروفایل (از گالری انتخاب کنید)<input type="file" id="s-photo" accept="image/*"></label>
         <button type="submit">ثبت‌نام</button>
         <p class="msg" id="s-status" aria-live="polite"></p>
       </form>
+      <div id="profile-view" class="profile-card" hidden></div>
       <div id="signups-list"></div>
     </section>
   </div>
@@ -232,10 +240,43 @@ body.modal-open{overflow:hidden}
   var signupOverlay=document.getElementById('signup-overlay');
   var signupOpen=document.getElementById('signup-open');
   var signupClose=document.getElementById('signup-close');
+  var profileView=document.getElementById('profile-view');
+  var profileData=null;
+  var defaultAvatar='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#d9e3e7"/><circle cx="50" cy="37" r="19" fill="#78909c"/><path d="M15 94c3-23 17-34 35-34s32 11 35 34" fill="#78909c"/></svg>');
+  function refreshProfileButton(){
+    if(profileData){
+      signupOpen.innerHTML='<img class="profile-avatar" src="'+(profileData.photo||defaultAvatar)+'" alt=""> پروفایل';
+      signupOpen.setAttribute('aria-label','نمایش پروفایل');
+    }else{
+      signupOpen.textContent='ثبت‌نام';
+      signupOpen.removeAttribute('aria-label');
+    }
+  }
+  function showProfile(){
+    sform.style.display='none';
+    document.getElementById('signup-title').textContent='پروفایل شما';
+    profileView.hidden=false;
+    profileView.innerHTML='<img src="'+(profileData.photo||defaultAvatar)+'" alt="عکس پروفایل"><p><strong>'+esc(profileData.name)+'</strong></p><p>شماره تماس: <span dir="ltr">'+esc(profileData.phone)+'</span></p><p>ایمیل: <span dir="ltr">'+esc(profileData.email)+'</span></p><button class="profile-edit" id="profile-edit" type="button">ویرایش پروفایل</button>';
+    document.getElementById('profile-edit').addEventListener('click',function(){
+      profileView.hidden=true;
+      sform.style.display='';
+      document.getElementById('signup-title').textContent='ویرایش پروفایل';
+      document.getElementById('s-name').value=profileData.name;
+      document.getElementById('s-phone').value=profileData.phone;
+      document.getElementById('s-email').value=profileData.email;
+      sstatus.textContent='برای تغییر عکس، یک تصویر جدید انتخاب کنید.';
+    });
+  }
   function openSignup(){
     signupOverlay.hidden=false;
     document.body.classList.add('modal-open');
-    document.getElementById('s-name').focus();
+    if(profileData){ showProfile(); }
+    else{
+      profileView.hidden=true;
+      sform.style.display='';
+      document.getElementById('signup-title').textContent='ثبت‌نام در سایت';
+      document.getElementById('s-name').focus();
+    }
   }
   function closeSignup(){
     signupOverlay.hidden=true;
@@ -255,6 +296,8 @@ body.modal-open{overflow:hidden}
   var sstatus=document.getElementById('s-status');
   var listEl=document.getElementById('signups-list');
   var db=null;
+  try{ profileData=JSON.parse(localStorage.getItem('pigeon-profile')||'null'); }catch(e){}
+  refreshProfileButton();
 
   function esc(s){
     return String(s).replace(/[&<>"']/g,function(c){
@@ -291,10 +334,7 @@ body.modal-open{overflow:hidden}
     }catch(e){}
     loadList();
     try{
-      if(localStorage.getItem('pigeon-signed-up')==='1'){
-        sform.style.display='none';
-        sstatus.textContent='شما قبلاً ثبت‌نام کرده‌اید. خوش آمدید!';
-      }
+      if(profileData){ refreshProfileButton(); }
     }catch(e){}
   })();
 
@@ -303,29 +343,39 @@ body.modal-open{overflow:hidden}
     var n=document.getElementById('s-name').value.trim();
     var p=document.getElementById('s-phone').value.trim();
     var m=document.getElementById('s-email').value.trim();
-    if(!n||!p||!/^\S+@\S+\.\S+$/.test(m)){
+    var photoInput=document.getElementById('s-photo');
+    if(!n||!p||!/^\\S+@\\S+\\.\\S+$/.test(m)){
       sstatus.textContent='لطفاً نام، شماره تماس و یک ایمیل درست را پر کنید.';
       return;
     }
-    var entry={name:n,phone:p,email:m,createdAt:Date.now()};
-    if(db){
-      db.collection('signups').add(entry).then(function(){
-        sstatus.textContent='ثبت‌نام شما انجام شد. خوش آمدید، '+n+'!';
-        sform.reset();
-        sform.style.display='none';
-        try{ localStorage.setItem('pigeon-signed-up','1'); }catch(e){}
-        closeSignup();
-        loadList();
-      }).catch(function(){
-        sstatus.textContent='ثبت اطلاعات انجام نشد. دوباره تلاش کنید.';
-      });
-    }else{
-      sstatus.textContent='ثبت‌نام شما انجام شد (فقط روی این صفحه). خوش آمدید، '+n+'!';
-      sform.reset();
-      sform.style.display='none';
-      try{ localStorage.setItem('pigeon-signed-up','1'); }catch(e){}
-      closeSignup();
+    var selected=photoInput.files&&photoInput.files[0];
+    if(selected && !selected.type.startsWith('image/')){
+      sstatus.textContent='لطفاً یک فایل تصویری انتخاب کنید.'; return;
     }
+    if(selected && selected.size>2*1024*1024){
+      sstatus.textContent='حجم عکس باید کمتر از ۲ مگابایت باشد.'; return;
+    }
+    function finish(photo){
+      var entry={name:n,phone:p,email:m,photo:photo||(profileData&&profileData.photo)||'',createdAt:Date.now()};
+      try{
+        localStorage.setItem('pigeon-profile',JSON.stringify(entry));
+        localStorage.setItem('pigeon-signed-up','1');
+      }catch(err){
+        sstatus.textContent='فضای ذخیره‌سازی مرورگر کافی نیست. عکس کوچک‌تری انتخاب کنید.';
+        return;
+      }
+      profileData=entry;
+      refreshProfileButton();
+      sstatus.textContent='پروفایل شما ذخیره شد. خوش آمدید، '+n+'!';
+      closeSignup();
+      loadList();
+    }
+    if(selected){
+      var reader=new FileReader();
+      reader.onload=function(){finish(reader.result);};
+      reader.onerror=function(){sstatus.textContent='خواندن عکس انجام نشد. دوباره انتخاب کنید.';};
+      reader.readAsDataURL(selected);
+    }else{ finish(profileData&&profileData.photo); }
   });
 
   var btn=document.getElementById('theme');
