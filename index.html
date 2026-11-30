@@ -344,7 +344,7 @@ body.modal-open{overflow:hidden}
     var p=document.getElementById('s-phone').value.trim();
     var m=document.getElementById('s-email').value.trim();
     var photoInput=document.getElementById('s-photo');
-    if(!n||!p||!/^\\S+@\\S+\\.\\S+$/.test(m)){
+    if(!n||!p||!/^\S+@\S+\.\S+$/.test(m)){
       sstatus.textContent='لطفاً نام، شماره تماس و یک ایمیل درست را پر کنید.';
       return;
     }
