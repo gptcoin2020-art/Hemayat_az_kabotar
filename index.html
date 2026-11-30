@@ -186,7 +186,7 @@ body.modal-open{overflow:hidden}
       </form>
     </div>
     <h2>کبوتران آسیب‌دیده</h2>
-    <p class="report-note">گزارش‌ها در این نسخه فقط در همین مرورگر ذخیره می‌شوند. برای نمایش یکسان به همهٔ بازدیدکنندگان، سایت باید به پایگاه‌دادهٔ آنلاین وصل شود.</p>
+    <p class="report-note">گزارش‌های ثبت‌شده پس از اتصال به پایگاه‌داده برای همهٔ بازدیدکنندگان نمایش داده می‌شوند. شمارهٔ تماس فقط با رضایت ثبت‌کننده نمایش داده می‌شود.</p>
     <div class="report-list" id="report-list"></div>
   </section>
 
@@ -345,24 +345,24 @@ body.modal-open{overflow:hidden}
   }
 
 
-  // Injured pigeon reports: local browser storage only until an online database is connected.
+  // Shared injured-pigeon reports are handled by the Firebase module below.
   var reportOpen=document.getElementById('report-open');
   var reportWrap=document.getElementById('report-form-wrap');
   var reportForm=document.getElementById('report-form');
   var reportList=document.getElementById('report-list');
   var reportStatus=document.getElementById('report-status');
   var reportPhoto=document.getElementById('report-photo');
-  function readReports(){
-    try{return JSON.parse(localStorage.getItem('injured-pigeon-reports')||'[]');}
-    catch(e){return [];}
+  function escReport(s){
+    return String(s||'').replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
   }
-  function renderReports(){
-    var rows=readReports();
+  function renderReports(rows){
     if(!rows.length){reportList.innerHTML='<p class="report-note">هنوز گزارشی ثبت نشده است.</p>';return;}
     reportList.innerHTML=rows.map(function(r){
       return '<article class="report-card">'+(r.photo?'<img src="'+r.photo+'" alt="عکس کبوتر گزارش‌شده">':'')+
-        '<p>'+esc(r.details)+'</p>'+(r.phone?'<p>تماس: <span dir="ltr">'+esc(r.phone)+'</span></p>':'')+
-        '<p class="report-note">'+esc(r.date)+'</p></article>';
+        '<p>'+escReport(r.details)+'</p>'+(r.phone?'<p>تماس: <span dir="ltr">'+escReport(r.phone)+'</span></p>':'')+
+        '<p class="report-note">'+escReport(r.date||'')+'</p></article>';
     }).join('');
   }
   reportOpen.addEventListener('click',function(){
@@ -370,33 +370,6 @@ body.modal-open{overflow:hidden}
     reportOpen.setAttribute('aria-expanded',String(!reportWrap.hidden));
     if(!reportWrap.hidden) document.getElementById('report-details').focus();
   });
-  reportForm.addEventListener('submit',function(e){
-    e.preventDefault();
-    var details=document.getElementById('report-details').value.trim();
-    var phone=document.getElementById('report-phone').value.trim();
-    var consent=document.getElementById('report-consent').checked;
-    var file=reportPhoto.files&&reportPhoto.files[0];
-    if(!details){reportStatus.textContent='لطفاً توضیحات و محل تقریبی را وارد کنید.';return;}
-    if(phone&&!consent){reportStatus.textContent='برای نمایش شماره، باید رضایت بدهید؛ یا شماره را خالی بگذارید.';return;}
-    if(file&&(!file.type.startsWith('image/')||file.size>2*1024*1024)){
-      reportStatus.textContent='عکس باید تصویری و حداکثر ۲ مگابایت باشد.';return;
-    }
-    function save(photo){
-      var rows=readReports();
-      rows.unshift({details:details,phone:consent?phone:'',photo:photo||'',date:new Date().toLocaleString('fa-IR')});
-      try{localStorage.setItem('injured-pigeon-reports',JSON.stringify(rows));}
-      catch(err){reportStatus.textContent='فضای ذخیره‌سازی مرورگر کافی نیست؛ عکس کوچک‌تری انتخاب کنید.';return;}
-      reportForm.reset();reportStatus.textContent='گزارش در همین مرورگر ذخیره شد.';
-      renderReports();
-    }
-    if(file){
-      var reader=new FileReader();
-      reader.onload=function(){save(reader.result);};
-      reader.onerror=function(){reportStatus.textContent='خواندن عکس انجام نشد؛ دوباره انتخاب کنید.';};
-      reader.readAsDataURL(file);
-    }else save('');
-  });
-  renderReports();
 
   function renderList(rows){
     if(!rows||!rows.length){
@@ -480,5 +453,85 @@ body.modal-open{overflow:hidden}
   });
 })();
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAOxfKnxIRCrEMe3Z8cyZs4J6dsTh2bpT8",
+    authDomain: "hemayat-az-kabotar.firebaseapp.com",
+    databaseURL: "https://hemayat-az-kabotar-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "hemayat-az-kabotar",
+    storageBucket: "hemayat-az-kabotar.firebasestorage.app",
+    messagingSenderId: "651414296986",
+    appId: "1:651414296986:web:0dab539d1b51def1034223"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+  const reportsRef = ref(database, 'injuredPigeonReports');
+  const form = document.getElementById('report-form');
+  const status = document.getElementById('report-status');
+  const photoInput = document.getElementById('report-photo');
+  const list = document.getElementById('report-list');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  onValue(query(reportsRef, limitToLast(100)), snapshot => {
+    const rows = [];
+    snapshot.forEach(child => rows.push(child.val()));
+    rows.reverse();
+    if (!rows.length) {
+      list.innerHTML = '<p class="report-note">هنوز گزارشی ثبت نشده است.</p>';
+      return;
+    }
+    list.innerHTML = rows.map(r => '<article class="report-card">' +
+      (r.photo ? '<img src="' + r.photo + '" alt="عکس کبوتر گزارش‌شده" loading="lazy">' : '') +
+      '<p>' + escapeHtml(r.details) + '</p>' +
+      (r.phone ? '<p>تماس: <span dir="ltr">' + escapeHtml(r.phone) + '</span></p>' : '') +
+      '<p class="report-note">' + escapeHtml(r.date) + '</p></article>').join('');
+  }, error => {
+    status.textContent = 'اتصال به فهرست گزارش‌ها انجام نشد. تنظیمات دسترسی دیتابیس باید بررسی شود.';
+    console.error(error);
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const details = document.getElementById('report-details').value.trim();
+    const phone = document.getElementById('report-phone').value.trim();
+    const consent = document.getElementById('report-consent').checked;
+    const file = photoInput.files?.[0];
+    if (!details) { status.textContent = 'لطفاً توضیحات و محل تقریبی را وارد کنید.'; return; }
+    if (phone && !consent) { status.textContent = 'برای نمایش عمومی شماره، باید رضایت بدهید؛ یا شماره را خالی بگذارید.'; return; }
+    if (file && (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024)) {
+      status.textContent = 'عکس باید تصویری و حداکثر ۲ مگابایت باشد.'; return;
+    }
+    status.textContent = 'در حال ثبت گزارش…';
+    try {
+      let photo = '';
+      if (file) {
+        photo = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+      const report = {
+        details,
+        phone: phone && consent ? phone : '',
+        photo,
+        date: new Date().toLocaleString('fa-IR'),
+        createdAt: Date.now()
+      };
+      await set(push(reportsRef), report);
+      form.reset();
+      status.textContent = 'گزارش برای همهٔ بازدیدکنندگان ثبت شد.';
+    } catch (error) {
+      console.error(error);
+      status.textContent = 'ثبت انجام نشد؛ اتصال و قوانین دسترسی دیتابیس را بررسی کن.';
+    }
+  });
+</script>
+
 </body>
 </html>
