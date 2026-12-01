@@ -828,7 +828,7 @@ try {
     // Small feather marks on the chest to soften the smooth primitive surfaces.
     for(let row=0;row<5;row++) for(let col=0;col<6;col++){
       const x=-.72+col*.14,y=-.35+row*.105;
-      ball('breast featherlet',[x,y,.39],[.045,.027,.012], [0,0,-.2],(row+col)%2?pale:bodyMat);
+      ball('breast featherlet',[x,y,.39],[.045,.027,.012],(row+col)%2?pale:bodyMat,[0,0,-.2]);
     }
     root.scale.setScalar(.91);root.rotation.y=-.24;return root;
   }
