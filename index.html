@@ -282,7 +282,7 @@ body.modal-open{overflow:hidden}
   <div class="pigeon-3d-modal" id="pigeon-3d-modal" hidden>
     <div class="pigeon-3d-dialog" role="dialog" aria-modal="true" aria-labelledby="pigeon-3d-title">
       <button class="pigeon-3d-close" id="pigeon-3d-close" type="button" aria-label="بستن">×</button>
-      <h2 id="pigeon-3d-title">کبوتر سه‌بعدی — نژاد نمایشی</h2>
+      <h2 id="pigeon-3d-title">بازسازی سه‌بعدی کبوتر خاکستری</h2>
       <p class="pigeon-3d-help">با انگشت یا ماوس مدل را بکش و از هر زاویه نگاهش کن. با دو انگشت یا چرخ ماوس می‌توانی نزدیک و دور شوی.</p>
       <div class="pigeon-3d-stage" id="pigeon-3d-stage" aria-label="مدل سه‌بعدی قابل چرخش کبوتر"></div>
       <div class="pigeon-3d-controls">
@@ -292,7 +292,7 @@ body.modal-open{overflow:hidden}
         <button type="button" data-pigeon-view="top">نمای بالا</button>
         <button type="button" data-pigeon-view="reset">بازگشت به حالت اول</button>
       </div>
-      <p class="pigeon-3d-note">مدل سه‌بعدی قابل چرخش — حرکت انگشت یا ماوس، نمای واقعی دیگری از مدل را نشان می‌دهد.</p>
+      <p class="pigeon-3d-note">بازسازی سه‌بعدیِ قابل چرخش با ظاهر الهام‌گرفته از تصویر؛ جزئیات پشت و زیر بدن بازسازی تقریبی هستند.</p>
     </div>
   </div>
 
@@ -719,61 +719,87 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
   }
   function buildPigeon(){
     const root=new THREE.Group();
-    const grey=mat('#aeb8c4'), light=mat('#d5dbe1'), wingGrey=mat('#8996a5'), dark=mat('#343e4c'), featherDark=mat('#4b5665'), neckBase=mat('#344e58'), green=mat('#169c83',.36,.18), purple=mat('#76519b',.4,.15), beak=mat('#d7c6b5'), cere=mat('#eee9df'), eye=mat('#e77724',.25), black=mat('#111820',.15), foot=mat('#c66f79'), claw=mat('#51474b');
-    // body axis: head at -X, tail at +X
-    ellipsoid(root,'body',[0,0,0],[1.12,.56,.47],grey,[0,0,-.06]);
-    ellipsoid(root,'breast',[-.35,-.18,.02],[.72,.47,.43],light,[0,0,-.2]);
-    ellipsoid(root,'neck',[-.66,.47,0],[.39,.69,.34],neckBase,[0,0,-.22]);
-    ellipsoid(root,'head',[-.88,1.04,0],[.36,.34,.32],grey);
-    // iridescent neck bib layers, on both visible sides
+    const material=(color,roughness=.76,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+    const bodyMat=material('#b9c1cb'), pale=material('#dce0e5'), wingMat=material('#c7ced7'), wingShadow=material('#8d98a7'), charcoal=material('#343d4b'), tailMat=material('#414b59'), neck=material('#303a48'), green=material('#087e70',.32,.22), teal=material('#1aa48b',.3,.2), violet=material('#674a86',.32,.2), beak=material('#aeb2b7'), cere=material('#f0eee9'), orange=material('#e87520',.28), black=material('#090d12',.12), foot=material('#cf7f8a'), nail=material('#51464a');
+    function ball(name,pos,scale,mat,rot=[0,0,0],parent=root){
+      const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat);o.name=name;o.position.set(...pos);o.scale.set(...scale);o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
+    }
+    function feather(name,pos,scale,rot,mat,parent=root){
+      // A tapered, softly rounded feather volume (not a flat image card).
+      const g=new THREE.Group();g.position.set(...pos);g.rotation.set(...rot);
+      const shaft=ball(name,[0,0,0],scale,mat,[0,0,0],g);
+      parent.add(g);return g;
+    }
+    // Main silhouette: head faces left, tail extends right.
+    ball('rounded torso',[0,0,0],[1.08,.54,.48],bodyMat,[0,0,-.08]);
+    ball('soft pale breast',[-.34,-.16,.025],[.73,.46,.43],pale,[0,0,-.22]);
+    ball('shoulder mantle',[-.03,.22,0],[.73,.38,.45],wingMat,[0,0,-.12]);
+    ball('long neck',[-.62,.49,0],[.38,.68,.34],neck,[0,0,-.2]);
+    ball('head',[-.86,1.05,0],[.36,.34,.32],neck);
+    // Dense overlapping iridescent feather scales on both sides of the throat.
     for(const side of [-1,1]){
-      for(let row=0;row<5;row++) for(let col=0;col<5;col++){
-        const x=-.94+col*.105, y=.28+row*.14;
-        const z=side*(.292-Math.abs(col-2)*.012);
-        const color=(row+col)%3===0?purple:green;
-        ellipsoid(root,'iridescent neck feather',[x,y,z],[.07,.105,.025],color,[0,0,-.18]);
+      for(let row=0;row<8;row++){
+        const y=.12+row*.115, width=.19+Math.sin((row/8)*Math.PI)*.11;
+        for(let col=-2;col<=2;col++){
+          const x=-.77+col*.105;
+          const z=side*(.29-Math.abs(col)*.009);
+          const palette=(row<3)?[green,teal,violet]:[teal,green,violet];
+          const m=palette[(row+col+5)%palette.length];
+          ball('iridescent neck feather',[x,y,z],[.064,.105,.026], [0,0,-.18],m);
+        }
       }
-      // eyes on both sides
-      ellipsoid(root,'eye rim',[-1.02,1.11,side*.286],[.115,.115,.045],cere);
-      ellipsoid(root,'orange iris',[-1.035,1.11,side*.326],[.078,.078,.025],eye);
-      ellipsoid(root,'pupil',[-1.045,1.11,side*.348],[.043,.043,.018],black);
-      ellipsoid(root,'eye glint',[-1.065,1.135,side*.362],[.016,.016,.009],mat('#ffffff',.1));
-      // layered wings, each made from overlapping feather forms
-      ellipsoid(root,'wing cover',[-.02,.06,side*.36],[.78,.36,.15],wingGrey,[0,0,-.15]);
+      // Eye rings, iris, pupil and catchlight.
+      ball('eye surround',[-1.005,1.12,side*.278],[.116,.116,.048],cere);
+      ball('amber iris',[-1.025,1.12,side*.319],[.082,.082,.028],orange);
+      ball('round pupil',[-1.043,1.12,side*.342],[.047,.047,.018],black);
+      ball('eye glint',[-1.06,1.145,side*.356],[.018,.018,.01],material('#ffffff',.1));
+      // Large layered wing cover and rows of real volumetric feather forms.
+      ball('wing base',[-.02,.04,side*.34],[.78,.34,.17],wingMat,[0,0,-.14]);
+      for(let row=0;row<3;row++){
+        for(let i=0;i<8;i++){
+          const x=-.47+i*.16, y=.22-row*.115;
+          const m=row===2?wingShadow:(i%4===0?pale:wingMat);
+          feather('scapular feather',[x,y,side*(.47+row*.012)],[.18,.09,.045],[0,side*.03,-.24],m);
+        }
+      }
       for(let i=0;i<9;i++){
-        const x=.25+i*.105, y=-.03-i*.035;
-        feather(root,[x,y,side*(.43-i*.006)],[.48,.105,.055],[0,side*.04,-.22-i*.025],i%3===0?dark:featherDark);
+        const x=.04+i*.105, y=-.03-i*.035;
+        feather('flight feather',[x,y,side*(.49-i*.006)],[.39,.075,.035],[0,side*.025,-.18-i*.018],i%3===0?charcoal:tailMat);
       }
-      for(let i=0;i<7;i++){
-        feather(root,[-.42+i*.13,.19,side*.465],[.26,.105,.035],[0,0,-.35],i%2?light:grey);
+      // Fine pale coverts across the upper wing.
+      for(let row=0;row<3;row++) for(let i=0;i<7;i++){
+        feather('wing covert',[-.38+i*.14,.12-row*.09,side*.505],[.14,.065,.025],[0,0,-.18],i%2?pale:wingMat);
       }
     }
-    // tail fan, extending behind the body
-    for(let i=0;i<9;i++){
-      const a=(i-4)*.105;
-      feather(root,[1.18,.02+a*.55,a*.82],[.64,.105,.075],[a*.7,0,.03],i%2?dark:featherDark);
+    // Two dark wing bars and layered tail fan.
+    for(let i=0;i<8;i++){
+      const z=(i-3.5)*.085;
+      feather('tail feather',[1.04,.02+Math.abs(z)*.18,z],[.58,.075,.052],[z*.35,0,.02],i%2?tailMat:charcoal);
     }
-    // beak and cere
-    ellipsoid(root,'cere',[-1.18,1.06,0],[.14,.105,.19],cere,[0,0,-.08]);
-    const beakMesh=new THREE.Mesh(new THREE.ConeGeometry(.115,.34,5),beak); beakMesh.position.set(-1.36,1.015,0); beakMesh.rotation.z=-Math.PI/2; beakMesh.castShadow=true; root.add(beakMesh);
-    // legs, toes and claws
+    // Tail top feathers and rump.
+    ball('rump',[.65,-.04,0],[.52,.31,.39],wingShadow,[0,0,.02]);
+    // Cere and compact tapered beak.
+    ball('cere',[-1.17,1.065,0],[.14,.095,.17],cere,[0,0,-.06]);
+    const beakMesh=new THREE.Mesh(new THREE.ConeGeometry(.12,.34,6),beak);
+    beakMesh.position.set(-1.36,1.015,0);beakMesh.rotation.z=-Math.PI/2;beakMesh.castShadow=true;root.add(beakMesh);
+    // Pink scaly legs, toes and dark curved-looking nails.
     for(const side of [-1,1]){
       const z=side*.19;
-      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.34,12),foot); leg.position.set(-.1,-.62,z); leg.castShadow=true; root.add(leg);
-      ellipsoid(root,'foot pad',[-.08,-.81,z],[.16,.06,.105],foot);
+      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.043,.052,.32,12),foot);leg.position.set(-.12,-.62,z);leg.castShadow=true;root.add(leg);
+      ball('foot pad',[-.12,-.81,z],[.16,.055,.105],foot);
       for(let toe=0;toe<3;toe++){
         const tz=z+(toe-1)*.075;
-        const t=new THREE.Mesh(new THREE.CylinderGeometry(.027,.035,.23,10),foot); t.position.set(-.17,-.84,tz); t.rotation.z=Math.PI/2-.2; t.castShadow=true; root.add(t);
-        const c=new THREE.Mesh(new THREE.ConeGeometry(.025,.09,8),claw); c.position.set(-.29,-.84,tz); c.rotation.z=-Math.PI/2; root.add(c);
+        const t=new THREE.Mesh(new THREE.CylinderGeometry(.025,.034,.22,10),foot);t.position.set(-.2,-.84,tz);t.rotation.z=Math.PI/2-.16;t.castShadow=true;root.add(t);
+        const c=new THREE.Mesh(new THREE.ConeGeometry(.023,.085,8),nail);c.position.set(-.32,-.84,tz);c.rotation.z=-Math.PI/2;root.add(c);
       }
-      const back=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.17,10),foot); back.position.set(.03,-.83,z); back.rotation.z=-.9; root.add(back);
+      const rear=new THREE.Mesh(new THREE.CylinderGeometry(.023,.03,.16,10),foot);rear.position.set(.01,-.83,z);rear.rotation.z=-.9;root.add(rear);
     }
-    // subtle feather speckles on breast
-    for(let i=0;i<20;i++){
-      const x=-.72+(i%5)*.17, y=-.22+Math.floor(i/5)*.105;
-      ellipsoid(root,'breast feather',[x,y,.39],[.055,.035,.012],i%2?light:grey,[0,0,-.2]);
+    // Small feather marks on the chest to soften the smooth primitive surfaces.
+    for(let row=0;row<5;row++) for(let col=0;col<6;col++){
+      const x=-.72+col*.14,y=-.35+row*.105;
+      ball('breast featherlet',[x,y,.39],[.045,.027,.012], [0,0,-.2],(row+col)%2?pale:bodyMat);
     }
-    root.scale.setScalar(.9); root.rotation.y=-.28; return root;
+    root.scale.setScalar(.91);root.rotation.y=-.24;return root;
   }
   function init(){
     if(ready) return;
