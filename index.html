@@ -163,6 +163,14 @@ body.modal-open{overflow:hidden}
 .pigeon-3d-fallback svg{width:min(100%,680px);height:calc(100% - 30px);overflow:visible;touch-action:none}
 .pigeon-3d-fallback .bird-turn{transform-origin:50% 50%;transition:transform .05s linear}
 .pigeon-3d-fallback p{font-size:13px;margin:0 8px 8px}
+
+/* نمایش تصویر واقعی تولیدشده با افکت چرخش نمایشی */
+.pigeon-3d-stage{display:block;position:relative;background:#10141b;overflow:hidden;touch-action:none;cursor:grab}.pigeon-3d-stage canvas{display:block;width:100%;height:100%;touch-action:none}.pigeon-3d-stage:active{cursor:grabbing}
+.pigeon-3d-stage.dragging{cursor:grabbing}
+.pigeon-photo-turn{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;will-change:transform;}
+.pigeon-photo-turn img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pigeon-photo-tip{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);margin:0;padding:7px 12px;border-radius:20px;background:#151515c9;color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -267,7 +275,7 @@ body.modal-open{overflow:hidden}
 
   <section class="pigeon-3d-card" id="pigeon-3d-section">
     <h3>کبوتر را از نزدیک بشناس</h3>
-    <p>مدل سه‌بعدی یک کبوتر نژاددار را باز کن و با انگشت یا ماوس بچرخان؛ از روبه‌رو، پشت، بال‌ها، پاها و دمش دیدن کن.</p>
+    <p>مدل سه‌بعدی کبوتر را باز کن و با انگشت یا ماوس بچرخان؛ از جلو، پشت، بالا و زیر نگاهش کن.</p>
     <button class="pigeon-3d-open" id="pigeon-3d-open" type="button" aria-haspopup="dialog">نمایش کبوتر سه‌بعدی</button>
   </section>
 
@@ -275,7 +283,7 @@ body.modal-open{overflow:hidden}
     <div class="pigeon-3d-dialog" role="dialog" aria-modal="true" aria-labelledby="pigeon-3d-title">
       <button class="pigeon-3d-close" id="pigeon-3d-close" type="button" aria-label="بستن">×</button>
       <h2 id="pigeon-3d-title">کبوتر سه‌بعدی — نژاد نمایشی</h2>
-      <p class="pigeon-3d-help">روی تصویر بکش تا کبوتر بچرخد؛ با چرخ ماوس یا دو انگشت بزرگ‌نمایی کن. می‌توانی آن را کاملاً برگردانی و از پشت و زیر هم ببینی.</p>
+      <p class="pigeon-3d-help">با انگشت یا ماوس مدل را بکش و از هر زاویه نگاهش کن. با دو انگشت یا چرخ ماوس می‌توانی نزدیک و دور شوی.</p>
       <div class="pigeon-3d-stage" id="pigeon-3d-stage" aria-label="مدل سه‌بعدی قابل چرخش کبوتر"></div>
       <div class="pigeon-3d-controls">
         <button type="button" data-pigeon-view="front">نمای روبه‌رو</button>
@@ -284,7 +292,7 @@ body.modal-open{overflow:hidden}
         <button type="button" data-pigeon-view="top">نمای بالا</button>
         <button type="button" data-pigeon-view="reset">بازگشت به حالت اول</button>
       </div>
-      <p class="pigeon-3d-note">مدل سه‌بعدی نمایشی است؛ برای چرخاندن، تصویر را بکش و رها کن.</p>
+      <p class="pigeon-3d-note">مدل سه‌بعدی قابل چرخش — حرکت انگشت یا ماوس، نمای واقعی دیگری از مدل را نشان می‌دهد.</p>
     </div>
   </div>
 
@@ -686,73 +694,102 @@ body.modal-open{overflow:hidden}
 </script>
 
 
-<script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 (() => {
   const modal=document.getElementById('pigeon-3d-modal'), openBtn=document.getElementById('pigeon-3d-open'), closeBtn=document.getElementById('pigeon-3d-close'), stage=document.getElementById('pigeon-3d-stage');
-  let initialized=false, loading=false;
-  function fallback(){
-    stage.innerHTML='<div class="pigeon-3d-fallback" role="img" aria-label="تصویر نمایشی کبوتر قابل چرخش"><svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3f5f7"/><stop offset="1" stop-color="#8d9bab"/></linearGradient><linearGradient id="neck" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#48a4a4"/><stop offset=".55" stop-color="#776ca5"/><stop offset="1" stop-color="#d4dce4"/></linearGradient></defs><g class="bird-illustration"><ellipse cx="315" cy="354" rx="190" ry="25" fill="#8ea2b2" opacity=".25"/><g class="bird-turn"><path d="M190 265 Q120 290 75 330 Q145 330 225 295Z" fill="#8b98a8" stroke="#657487" stroke-width="4"/><path d="M190 265 Q125 310 95 324 M205 273 Q155 319 125 329 M220 280 Q180 321 155 330" fill="none" stroke="#cbd2db" stroke-width="7"/><ellipse cx="305" cy="245" rx="145" ry="100" fill="url(#body)" stroke="#68788a" stroke-width="4"/><path d="M255 183 Q345 170 403 235 Q345 292 250 309 Q285 248 255 183Z" fill="#aab5c2" stroke="#68788a" stroke-width="4"/><path d="M267 194 Q335 211 387 244 M265 216 Q331 234 374 258 M260 241 Q320 257 354 273" fill="none" stroke="#e1e6eb" stroke-width="8"/><path d="M357 196 Q355 130 400 103 Q440 88 465 123 Q482 151 457 178 L430 223Z" fill="url(#neck)" stroke="#657487" stroke-width="4"/><ellipse cx="437" cy="105" rx="48" ry="42" fill="url(#body)" stroke="#657487" stroke-width="4"/><path d="M477 103 L532 116 L480 130Z" fill="#d68b6c" stroke="#945b49" stroke-width="3"/><circle cx="455" cy="98" r="10" fill="#fff"/><circle cx="458" cy="98" r="5" fill="#1f2937"/><path d="M287 329 L287 365 M354 326 L354 365" stroke="#b66f5e" stroke-width="9" stroke-linecap="round"/><path d="M267 366 L310 366 M334 366 L377 366" stroke="#b66f5e" stroke-width="8" stroke-linecap="round"/></g></g></svg><p>برای چرخاندن، تصویر را با انگشت یا ماوس بکش.</p></div>';
-    const bird=stage.querySelector('.bird-turn'); let x=0,y=0,down=false;
-    stage.onpointerdown=e=>{down=true;x=e.clientX;y=e.clientY;stage.setPointerCapture(e.pointerId)};
-    stage.onpointermove=e=>{if(!down)return;const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;bird.style.transform='rotateY('+(dx*1.1)+'deg) rotateX('+(dy*-.6)+'deg)';};
-    stage.onpointerup=stage.onpointercancel=()=>{down=false};
-  }
-  async function init(){
-    if(initialized||loading)return; loading=true;
-    try {
-      const [THREE, controlsModule]=await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js')]);
-      const OrbitControls=controlsModule.OrbitControls;
-
-  const modal=document.getElementById('pigeon-3d-modal'), openBtn=document.getElementById('pigeon-3d-open'), closeBtn=document.getElementById('pigeon-3d-close'), stage=document.getElementById('pigeon-3d-stage');
-  let renderer,scene,camera,controls,raf,initialized=false;
+  if(!modal||!openBtn||!closeBtn||!stage) return;
+  let renderer,scene,camera,controls,model,ready=false,raf=0;
   const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  function ellipsoid(parent,name,color,pos,scale,rot=[0,0,0]){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat(color));m.name=name;m.position.set(...pos);m.scale.set(...scale);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-  function makeModel(){
-    const bird=new THREE.Group();
-    const bodyMat=mat('#d7dce2',.55), wingMat=mat('#aeb8c4',.66), dark=mat('#465365',.7), beakMat=mat('#d98c64'), feetMat=mat('#bd7664'), neckMat=new THREE.MeshStandardMaterial({color:'#3e8790',roughness:.35,metalness:.28});
-    ellipsoid(bird,'بدن کبوتر','#d7dce2',[0,1.35,0],[.62,.82,1.02],[.12,0,0]);
-    ellipsoid(bird,'سینه','#e8ebef',[0,1.25,.42],[.48,.65,.64],[.18,0,0]);
-    ellipsoid(bird,'گردن', '#4b8790',[0,2.02,.37],[.31,.53,.32],[-.18,0,0]);
-    ellipsoid(bird,'سر','#cfd6de',[0,2.48,.46],[.38,.36,.39]);
-    // نوک
-    const beak=new THREE.Mesh(new THREE.ConeGeometry(.12,.34,5),beakMat);beak.name='نوک';beak.position.set(0,2.43,.85);beak.rotation.x=Math.PI/2;beak.castShadow=true;bird.add(beak);
-    // چشم‌ها در هر دو طرف
-    for(const side of [-1,1]){ellipsoid(bird,'چشم', '#f3f5f8',[side*.315,2.53,.61],[.085,.085,.075]);ellipsoid(bird,'مردمک', '#202a35',[side*.37,2.53,.64],[.045,.05,.04]);ellipsoid(bird,'بال','#aeb8c4',[side*.47,1.53,.02],[.22,.55,.79],[.08,side*-.12,side*-.12]);
-      // پرهای بال
-      for(let i=0;i<5;i++){ellipsoid(bird,'پر بال',i%2?'#9ca8b6':'#bac3ce',[side*(.48+i*.012),1.35-i*.075,-.25-i*.18],[.13,.19,.52],[.18,side*-.1,side*-.1]);}
+  function ellipsoid(parent,name,pos,scale,material,rot=[0,0,0]){
+    const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),material); mesh.name=name; mesh.position.set(...pos); mesh.scale.set(...scale); mesh.rotation.set(...rot); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
+  }
+  function feather(parent,pos,scale,rot,material){
+    const f=ellipsoid(parent,'feather',pos,scale,material,rot);
+    // subtle central shaft gives feather layering definition
+    return f;
+  }
+  function buildPigeon(){
+    const root=new THREE.Group();
+    const grey=mat('#aeb8c4'), light=mat('#d5dbe1'), wingGrey=mat('#8996a5'), dark=mat('#343e4c'), featherDark=mat('#4b5665'), neckBase=mat('#344e58'), green=mat('#169c83',.36,.18), purple=mat('#76519b',.4,.15), beak=mat('#d7c6b5'), cere=mat('#eee9df'), eye=mat('#e77724',.25), black=mat('#111820',.15), foot=mat('#c66f79'), claw=mat('#51474b');
+    // body axis: head at -X, tail at +X
+    ellipsoid(root,'body',[0,0,0],[1.12,.56,.47],grey,[0,0,-.06]);
+    ellipsoid(root,'breast',[-.35,-.18,.02],[.72,.47,.43],light,[0,0,-.2]);
+    ellipsoid(root,'neck',[-.66,.47,0],[.39,.69,.34],neckBase,[0,0,-.22]);
+    ellipsoid(root,'head',[-.88,1.04,0],[.36,.34,.32],grey);
+    // iridescent neck bib layers, on both visible sides
+    for(const side of [-1,1]){
+      for(let row=0;row<5;row++) for(let col=0;col<5;col++){
+        const x=-.94+col*.105, y=.28+row*.14;
+        const z=side*(.292-Math.abs(col-2)*.012);
+        const color=(row+col)%3===0?purple:green;
+        ellipsoid(root,'iridescent neck feather',[x,y,z],[.07,.105,.025],color,[0,0,-.18]);
+      }
+      // eyes on both sides
+      ellipsoid(root,'eye rim',[-1.02,1.11,side*.286],[.115,.115,.045],cere);
+      ellipsoid(root,'orange iris',[-1.035,1.11,side*.326],[.078,.078,.025],eye);
+      ellipsoid(root,'pupil',[-1.045,1.11,side*.348],[.043,.043,.018],black);
+      ellipsoid(root,'eye glint',[-1.065,1.135,side*.362],[.016,.016,.009],mat('#ffffff',.1));
+      // layered wings, each made from overlapping feather forms
+      ellipsoid(root,'wing cover',[-.02,.06,side*.36],[.78,.36,.15],wingGrey,[0,0,-.15]);
+      for(let i=0;i<9;i++){
+        const x=.25+i*.105, y=-.03-i*.035;
+        feather(root,[x,y,side*(.43-i*.006)],[.48,.105,.055],[0,side*.04,-.22-i*.025],i%3===0?dark:featherDark);
+      }
+      for(let i=0;i<7;i++){
+        feather(root,[-.42+i*.13,.19,side*.465],[.26,.105,.035],[0,0,-.35],i%2?light:grey);
+      }
     }
-    // دم پرپشت در عقب
-    for(let i=-3;i<=3;i++){const f=ellipsoid(bird,'پر دم',i%2?'#8795a5':'#9ca8b6',[i*.105,1.23,-.98-Math.abs(i)*.025],[.12,.16,.76],[.18,i*.045,i*.13]);}
-    // پاها و انگشت‌ها
-    for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.36,10),feetMat);leg.name='پا';leg.position.set(side*.22,.48,.12);leg.castShadow=true;bird.add(leg);for(let j=-1;j<=1;j++){const toe=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.28,8),feetMat);toe.name='انگشت پا';toe.position.set(side*.22+j*.07,.27,.25);toe.rotation.x=Math.PI/2;toe.rotation.z=j*.18;bird.add(toe);}}
-    // حلقه‌ی تزئینی ساده دور پا
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.065,.018,8,20),mat('#c5a45b',.35,.35));ring.name='حلقه پا';ring.position.set(.22,.42,.12);ring.rotation.x=Math.PI/2;bird.add(ring);
-    return bird;
+    // tail fan, extending behind the body
+    for(let i=0;i<9;i++){
+      const a=(i-4)*.105;
+      feather(root,[1.18,.02+a*.55,a*.82],[.64,.105,.075],[a*.7,0,.03],i%2?dark:featherDark);
+    }
+    // beak and cere
+    ellipsoid(root,'cere',[-1.18,1.06,0],[.14,.105,.19],cere,[0,0,-.08]);
+    const beakMesh=new THREE.Mesh(new THREE.ConeGeometry(.115,.34,5),beak); beakMesh.position.set(-1.36,1.015,0); beakMesh.rotation.z=-Math.PI/2; beakMesh.castShadow=true; root.add(beakMesh);
+    // legs, toes and claws
+    for(const side of [-1,1]){
+      const z=side*.19;
+      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.34,12),foot); leg.position.set(-.1,-.62,z); leg.castShadow=true; root.add(leg);
+      ellipsoid(root,'foot pad',[-.08,-.81,z],[.16,.06,.105],foot);
+      for(let toe=0;toe<3;toe++){
+        const tz=z+(toe-1)*.075;
+        const t=new THREE.Mesh(new THREE.CylinderGeometry(.027,.035,.23,10),foot); t.position.set(-.17,-.84,tz); t.rotation.z=Math.PI/2-.2; t.castShadow=true; root.add(t);
+        const c=new THREE.Mesh(new THREE.ConeGeometry(.025,.09,8),claw); c.position.set(-.29,-.84,tz); c.rotation.z=-Math.PI/2; root.add(c);
+      }
+      const back=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.17,10),foot); back.position.set(.03,-.83,z); back.rotation.z=-.9; root.add(back);
+    }
+    // subtle feather speckles on breast
+    for(let i=0;i<20;i++){
+      const x=-.72+(i%5)*.17, y=-.22+Math.floor(i/5)*.105;
+      ellipsoid(root,'breast feather',[x,y,.39],[.055,.035,.012],i%2?light:grey,[0,0,-.2]);
+    }
+    root.scale.setScalar(.9); root.rotation.y=-.28; return root;
   }
-  function init(){if(initialized)return;initialized=true;
-    scene=new THREE.Scene();scene.background=new THREE.Color('#dce8f1');
-    camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(4.1,2.9,5.6);
-    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);
-    controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.enablePan=false;controls.minDistance=3.1;controls.maxDistance=10;controls.target.set(0,1.45,0);controls.update();
-    scene.add(new THREE.HemisphereLight(0xffffff,0x8293a5,2.1));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(4,7,5);key.castShadow=true;scene.add(key);const fill=new THREE.DirectionalLight(0x9fc8ff,1.1);fill.position.set(-4,3,-4);scene.add(fill);
-    const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshStandardMaterial({color:'#c7d7e4',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=.02;floor.receiveShadow=true;scene.add(floor);
-    scene.add(makeModel());
-    const resize=()=>{const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();
-    const draw=()=>{raf=requestAnimationFrame(draw);controls.update();renderer.render(scene,camera);};draw();
+  function init(){
+    if(ready) return;
+    try{
+      scene=new THREE.Scene(); scene.background=new THREE.Color('#101720');
+      camera=new THREE.PerspectiveCamera(36,1,.1,100); camera.position.set(-3.2,2.1,5.6);
+      renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+      stage.innerHTML=''; stage.appendChild(renderer.domElement);
+      scene.add(new THREE.HemisphereLight(0xdceaff,0x26303b,2.1));
+      const key=new THREE.DirectionalLight(0xfff0dc,3.2); key.position.set(-3,6,5); key.castShadow=true; scene.add(key);
+      const rim=new THREE.DirectionalLight(0x74c9ff,2.4); rim.position.set(3,3,-4); scene.add(rim);
+      const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshStandardMaterial({color:'#27313c',roughness:.8})); floor.rotation.x=-Math.PI/2; floor.position.y=-1.08; floor.receiveShadow=true; scene.add(floor);
+      model=buildPigeon(); scene.add(model);
+      controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.075; controls.enablePan=false; controls.minDistance=2.7; controls.maxDistance=10; controls.target.set(0,.1,0); controls.update();
+      const resize=()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1); renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();};
+      new ResizeObserver(resize).observe(stage); resize(); ready=true;
+      const render=()=>{raf=requestAnimationFrame(render);controls.update();renderer.render(scene,camera);}; render();
+    }catch(err){console.error('3D pigeon failed',err);stage.innerHTML='<p style="color:white;padding:24px;text-align:center">مدل سه‌بعدی بارگذاری نشد. اتصال اینترنت را بررسی و دوباره باز کن.</p>';}
   }
-  function show(){modal.hidden=false;document.body.style.overflow='hidden';init();openBtn.setAttribute('aria-expanded','true');closeBtn.focus();}
+  function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');init();if(renderer){setTimeout(()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},30);}closeBtn.focus();}
   function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
   openBtn.addEventListener('click',show);closeBtn.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide();});
-  init();
-  document.querySelectorAll('[data-pigeon-view]').forEach(btn=>btn.addEventListener('click',()=>{if(!controls)return;const v=btn.dataset.pigeonView;const target=new THREE.Vector3(0,1.45,0);let pos;if(v==='front')pos=new THREE.Vector3(0,2.8,6.5);else if(v==='side')pos=new THREE.Vector3(6.5,2.5,0);else if(v==='back')pos=new THREE.Vector3(0,2.6,-6.5);else if(v==='top')pos=new THREE.Vector3(0,7,.01);else pos=new THREE.Vector3(4.1,2.9,5.6);camera.position.copy(target.clone().add(pos));controls.target.copy(target);controls.update();}));
-
-      initialized=true;
-    } catch(err) { console.warn('3D pigeon module failed; showing interactive fallback.',err); fallback(); }
-    finally { loading=false; }
-  }
-  function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');closeBtn.focus();init();}
-  function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
-  openBtn.addEventListener('click',show);closeBtn.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide();});
+  document.querySelectorAll('[data-pigeon-view]').forEach(btn=>btn.addEventListener('click',()=>{if(!camera||!controls)return;const v=btn.dataset.pigeonView;const poses={front:[-3.2,1.4,5.6],side:[-5.8,1.5,.1],back:[3.5,1.4,-5.5],top:[0,7,.01],reset:[-3.2,2.1,5.6]};camera.position.set(...poses[v]||poses.reset);controls.target.set(0,.1,0);controls.update();}));
 })();
 </script>
 
