@@ -694,6 +694,29 @@ body.modal-open{overflow:hidden}
 </script>
 
 
+<script>
+// Open/close the viewer immediately, even if the 3D library fails to load.
+(function(){
+  const modal=document.getElementById('pigeon-3d-modal');
+  const openBtn=document.getElementById('pigeon-3d-open');
+  const closeBtn=document.getElementById('pigeon-3d-close');
+  if(!modal||!openBtn||!closeBtn) return;
+  openBtn.addEventListener('click',function(){
+    modal.hidden=false;
+    modal.style.display='grid';
+    document.body.style.overflow='hidden';
+    openBtn.setAttribute('aria-expanded','true');
+  });
+  closeBtn.addEventListener('click',function(){
+    modal.hidden=true; modal.style.display='';
+    document.body.style.overflow='';
+    openBtn.setAttribute('aria-expanded','false');
+  });
+  modal.addEventListener('click',function(e){if(e.target===modal){modal.hidden=true;modal.style.display='';document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden){modal.hidden=true;modal.style.display='';document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');}});
+})();
+</script>
+
 <script type="module">
 // Load the 3D engine from a second CDN if the primary one is blocked.
 let THREE, OrbitControls;
