@@ -848,7 +848,8 @@ try {
       const resize=()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1); renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();};
       new ResizeObserver(resize).observe(stage); resize(); ready=true;
       const render=()=>{raf=requestAnimationFrame(render);controls.update();renderer.render(scene,camera);}; render();
-    }catch(err){console.error('3D pigeon failed',err);stage.innerHTML='<p style="color:white;padding:24px;text-align:center">مدل سه‌بعدی بارگذاری نشد. اتصال اینترنت را بررسی و دوباره باز کن.</p>';}
+    }catch(err){stage.innerHTML='<div style="padding:20px;color:white;direction:ltr;overflow-wrap:anywhere">3D error: '+String(err?.message||err)+'</div>';console.error(err);
+              
   }
   function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');init();if(renderer){setTimeout(()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},30);}closeBtn.focus();}
   function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
