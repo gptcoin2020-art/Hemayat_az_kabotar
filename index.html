@@ -138,6 +138,26 @@ body.modal-open{overflow:hidden}
 .breed-carousel .carousel-count{text-align:center;color:var(--muted);font-size:14px}
 @media(max-width:480px){.breed-carousel{padding:16px 10px}.breed-carousel .carousel-stage{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px}.breed-carousel .carousel-arrow{width:38px;height:38px;font-size:25px}.breed-carousel .carousel-image{height:250px}}
 
+
+/* گالری سه‌بعدی کبوتر */
+.pigeon-3d-card{margin:26px 0;padding:22px 18px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 10px 28px rgba(31,42,55,.08);text-align:center}
+.pigeon-3d-card h3{margin:0 0 8px;color:var(--accent);font-size:clamp(20px,4vw,25px)}
+.pigeon-3d-card p{color:var(--muted);margin:0 auto 15px;max-width:680px;line-height:1.9}
+.pigeon-3d-open{border:0;border-radius:14px;padding:13px 22px;background:var(--accent);color:white;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,.13)}
+.pigeon-3d-modal{position:fixed;inset:0;z-index:10000;background:rgba(9,17,28,.78);display:grid;place-items:center;padding:14px}
+.pigeon-3d-modal[hidden]{display:none}
+.pigeon-3d-dialog{position:relative;width:min(920px,100%);max-height:94dvh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.pigeon-3d-dialog h2{text-align:center;margin:0 42px 8px;font-size:clamp(20px,4vw,28px)}
+.pigeon-3d-dialog .pigeon-3d-help{text-align:center;color:var(--muted);margin:0 0 12px;line-height:1.8}
+.pigeon-3d-stage{height:min(56vh,520px);min-height:290px;position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#f8fbff 0%,#dce8f1 60%,#c7d7e4 100%);touch-action:none}
+.pigeon-3d-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.pigeon-3d-close{position:absolute;top:12px;left:12px;width:40px;height:40px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:25px;cursor:pointer;z-index:2}
+.pigeon-3d-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.pigeon-3d-controls button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer}
+.pigeon-3d-controls button:focus-visible,.pigeon-3d-open:focus-visible,.pigeon-3d-close:focus-visible{outline:3px solid var(--sheen2);outline-offset:3px}
+.pigeon-3d-note{text-align:center;color:var(--muted);font-size:13px;margin:0}
+@media(max-width:520px){.pigeon-3d-dialog{padding:14px}.pigeon-3d-stage{height:48vh;min-height:270px}.pigeon-3d-card{padding:18px 12px}}
+
 </style>
 </head>
 <body>
@@ -238,6 +258,30 @@ body.modal-open{overflow:hidden}
     </ul>
     <p class="status" id="status" aria-live="polite"></p>
   </section>
+
+
+  <section class="pigeon-3d-card" id="pigeon-3d-section">
+    <h3>کبوتر را از نزدیک بشناس</h3>
+    <p>مدل سه‌بعدی یک کبوتر نژاددار را باز کن و با انگشت یا ماوس بچرخان؛ از روبه‌رو، پشت، بال‌ها، پاها و دمش دیدن کن.</p>
+    <button class="pigeon-3d-open" id="pigeon-3d-open" type="button" aria-haspopup="dialog">نمایش کبوتر سه‌بعدی</button>
+  </section>
+
+  <div class="pigeon-3d-modal" id="pigeon-3d-modal" hidden>
+    <div class="pigeon-3d-dialog" role="dialog" aria-modal="true" aria-labelledby="pigeon-3d-title">
+      <button class="pigeon-3d-close" id="pigeon-3d-close" type="button" aria-label="بستن">×</button>
+      <h2 id="pigeon-3d-title">کبوتر سه‌بعدی — نژاد نمایشی</h2>
+      <p class="pigeon-3d-help">روی تصویر بکش تا کبوتر بچرخد؛ با چرخ ماوس یا دو انگشت بزرگ‌نمایی کن. می‌توانی آن را کاملاً برگردانی و از پشت و زیر هم ببینی.</p>
+      <div class="pigeon-3d-stage" id="pigeon-3d-stage" aria-label="مدل سه‌بعدی قابل چرخش کبوتر"></div>
+      <div class="pigeon-3d-controls">
+        <button type="button" data-pigeon-view="front">نمای روبه‌رو</button>
+        <button type="button" data-pigeon-view="side">نمای پهلو</button>
+        <button type="button" data-pigeon-view="back">نمای پشت</button>
+        <button type="button" data-pigeon-view="top">نمای بالا</button>
+        <button type="button" data-pigeon-view="reset">بازگشت به حالت اول</button>
+      </div>
+      <p class="pigeon-3d-note">مدل سه‌بعدی نمایشی است؛ برای چرخاندن، تصویر را بکش و رها کن.</p>
+    </div>
+  </div>
 
 
   <section class="report-section" id="injured-pigeons">
@@ -633,6 +677,55 @@ body.modal-open{overflow:hidden}
   }
   document.getElementById('breed-prev').addEventListener('click', () => showBreed(current - 1));
   document.getElementById('breed-next').addEventListener('click', () => showBreed(current + 1));
+})();
+</script>
+
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+(() => {
+  const modal=document.getElementById('pigeon-3d-modal'), openBtn=document.getElementById('pigeon-3d-open'), closeBtn=document.getElementById('pigeon-3d-close'), stage=document.getElementById('pigeon-3d-stage');
+  let renderer,scene,camera,controls,raf,initialized=false;
+  const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  function ellipsoid(parent,name,color,pos,scale,rot=[0,0,0]){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat(color));m.name=name;m.position.set(...pos);m.scale.set(...scale);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+  function makeModel(){
+    const bird=new THREE.Group();
+    const bodyMat=mat('#d7dce2',.55), wingMat=mat('#aeb8c4',.66), dark=mat('#465365',.7), beakMat=mat('#d98c64'), feetMat=mat('#bd7664'), neckMat=new THREE.MeshStandardMaterial({color:'#3e8790',roughness:.35,metalness:.28});
+    ellipsoid(bird,'بدن کبوتر','#d7dce2',[0,1.35,0],[.62,.82,1.02],[.12,0,0]);
+    ellipsoid(bird,'سینه','#e8ebef',[0,1.25,.42],[.48,.65,.64],[.18,0,0]);
+    ellipsoid(bird,'گردن', '#4b8790',[0,2.02,.37],[.31,.53,.32],[-.18,0,0]);
+    ellipsoid(bird,'سر','#cfd6de',[0,2.48,.46],[.38,.36,.39]);
+    // نوک
+    const beak=new THREE.Mesh(new THREE.ConeGeometry(.12,.34,5),beakMat);beak.name='نوک';beak.position.set(0,2.43,.85);beak.rotation.x=Math.PI/2;beak.castShadow=true;bird.add(beak);
+    // چشم‌ها در هر دو طرف
+    for(const side of [-1,1]){ellipsoid(bird,'چشم', '#f3f5f8',[side*.315,2.53,.61],[.085,.085,.075]);ellipsoid(bird,'مردمک', '#202a35',[side*.37,2.53,.64],[.045,.05,.04]);ellipsoid(bird,'بال','#aeb8c4',[side*.47,1.53,.02],[.22,.55,.79],[.08,side*-.12,side*-.12]);
+      // پرهای بال
+      for(let i=0;i<5;i++){ellipsoid(bird,'پر بال',i%2?'#9ca8b6':'#bac3ce',[side*(.48+i*.012),1.35-i*.075,-.25-i*.18],[.13,.19,.52],[.18,side*-.1,side*-.1]);}
+    }
+    // دم پرپشت در عقب
+    for(let i=-3;i<=3;i++){const f=ellipsoid(bird,'پر دم',i%2?'#8795a5':'#9ca8b6',[i*.105,1.23,-.98-Math.abs(i)*.025],[.12,.16,.76],[.18,i*.045,i*.13]);}
+    // پاها و انگشت‌ها
+    for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.36,10),feetMat);leg.name='پا';leg.position.set(side*.22,.48,.12);leg.castShadow=true;bird.add(leg);for(let j=-1;j<=1;j++){const toe=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.28,8),feetMat);toe.name='انگشت پا';toe.position.set(side*.22+j*.07,.27,.25);toe.rotation.x=Math.PI/2;toe.rotation.z=j*.18;bird.add(toe);}}
+    // حلقه‌ی تزئینی ساده دور پا
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.065,.018,8,20),mat('#c5a45b',.35,.35));ring.name='حلقه پا';ring.position.set(.22,.42,.12);ring.rotation.x=Math.PI/2;bird.add(ring);
+    return bird;
+  }
+  function init(){if(initialized)return;initialized=true;
+    scene=new THREE.Scene();scene.background=new THREE.Color('#dce8f1');
+    camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(4.1,2.9,5.6);
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);
+    controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.enablePan=false;controls.minDistance=3.1;controls.maxDistance=10;controls.target.set(0,1.45,0);controls.update();
+    scene.add(new THREE.HemisphereLight(0xffffff,0x8293a5,2.1));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(4,7,5);key.castShadow=true;scene.add(key);const fill=new THREE.DirectionalLight(0x9fc8ff,1.1);fill.position.set(-4,3,-4);scene.add(fill);
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshStandardMaterial({color:'#c7d7e4',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=.02;floor.receiveShadow=true;scene.add(floor);
+    scene.add(makeModel());
+    const resize=()=>{const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();
+    const draw=()=>{raf=requestAnimationFrame(draw);controls.update();renderer.render(scene,camera);};draw();
+  }
+  function show(){modal.hidden=false;document.body.style.overflow='hidden';init();openBtn.setAttribute('aria-expanded','true');closeBtn.focus();}
+  function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
+  openBtn.addEventListener('click',show);closeBtn.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide();});
+  document.querySelectorAll('[data-pigeon-view]').forEach(btn=>btn.addEventListener('click',()=>{if(!controls)return;const v=btn.dataset.pigeonView;const target=new THREE.Vector3(0,1.45,0);let pos;if(v==='front')pos=new THREE.Vector3(0,2.8,6.5);else if(v==='side')pos=new THREE.Vector3(6.5,2.5,0);else if(v==='back')pos=new THREE.Vector3(0,2.6,-6.5);else if(v==='top')pos=new THREE.Vector3(0,7,.01);else pos=new THREE.Vector3(4.1,2.9,5.6);camera.position.copy(target.clone().add(pos));controls.target.copy(target);controls.update();}));
 })();
 </script>
 
