@@ -571,6 +571,7 @@ body.modal-open{overflow:hidden}
   });
 })();
 </script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getDatabase, ref, push, set, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
@@ -721,12 +722,12 @@ body.modal-open{overflow:hidden}
 // Load the 3D engine from a second CDN if the primary one is blocked.
 let THREE, OrbitControls;
 try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-  ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'));
+  THREE = await import('./three.module.js');
+  ({ OrbitControls } = await import('./OrbitControls.js'));
 } catch (primaryError) {
   try {
-    THREE = await import('https://esm.sh/three@0.160.0');
-    ({ OrbitControls } = await import('https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js?external=three'));
+    THREE = await import('./three.module.js');
+    ({ OrbitControls } = await import('./OrbitControls.js'));
   } catch (fallbackError) {
     console.error('Could not load 3D libraries from either CDN', primaryError, fallbackError);
     const stage = document.getElementById('pigeon-3d-stage');
