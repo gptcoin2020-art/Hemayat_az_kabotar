@@ -571,7 +571,7 @@ body.modal-open{overflow:hidden}
   });
 })();
 </script>
-<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getDatabase, ref, push, set, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
@@ -722,12 +722,12 @@ body.modal-open{overflow:hidden}
 // Load the 3D engine from a second CDN if the primary one is blocked.
 let THREE, OrbitControls;
 try {
-  THREE = await import('./three.module.js');
-  ({ OrbitControls } = await import('./OrbitControls.js'));
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'));
 } catch (primaryError) {
   try {
-    THREE = await import('./three.module.js');
-    ({ OrbitControls } = await import('./OrbitControls.js'));
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+    ({ OrbitControls } = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js'));
   } catch (fallbackError) {
     console.error('Could not load 3D libraries from either CDN', primaryError, fallbackError);
     const stage = document.getElementById('pigeon-3d-stage');
@@ -828,7 +828,7 @@ try {
     // Small feather marks on the chest to soften the smooth primitive surfaces.
     for(let row=0;row<5;row++) for(let col=0;col<6;col++){
       const x=-.72+col*.14,y=-.35+row*.105;
-      ball('breast featherlet',[x,y,.39],[.045,.027,.012],(row+col)%2?pale:bodyMat,[0,0,-.2]);
+      ball('breast featherlet',[x,y,.39],[.045,.027,.012], [0,0,-.2],(row+col)%2?pale:bodyMat);
     }
     root.scale.setScalar(.91);root.rotation.y=-.24;return root;
   }
@@ -848,10 +848,9 @@ try {
       const resize=()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1); renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();};
       new ResizeObserver(resize).observe(stage); resize(); ready=true;
       const render=()=>{raf=requestAnimationFrame(render);controls.update();renderer.render(scene,camera);}; render();
-    }catch(err){stage.innerHTML='<div style="padding:20px;color:white;direction:ltr;overflow-wrap:anywhere">3D error: '+String(err?.message||err)+'</div>';console.error(err);
-      }
-}
-function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');init();if(renderer){setTimeout(()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},30);}closeBtn.focus();}
+    }catch(err){console.error('3D pigeon failed',err);stage.innerHTML='<p style="color:white;padding:24px;text-align:center">مدل سه‌بعدی بارگذاری نشد. اتصال اینترنت را بررسی و دوباره باز کن.</p>';}
+  }
+  function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');init();if(renderer){setTimeout(()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},30);}closeBtn.focus();}
   function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
   openBtn.addEventListener('click',show);closeBtn.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide();});
   document.querySelectorAll('[data-pigeon-view]').forEach(btn=>btn.addEventListener('click',()=>{if(!camera||!controls)return;const v=btn.dataset.pigeonView;const poses={front:[-3.2,1.4,5.6],side:[-5.8,1.5,.1],back:[3.5,1.4,-5.5],top:[0,7,.01],reset:[-3.2,2.1,5.6]};camera.position.set(...poses[v]||poses.reset);controls.target.set(0,.1,0);controls.update();}));
