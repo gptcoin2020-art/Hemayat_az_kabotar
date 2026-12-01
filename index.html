@@ -158,6 +158,11 @@ body.modal-open{overflow:hidden}
 .pigeon-3d-note{text-align:center;color:var(--muted);font-size:13px;margin:0}
 @media(max-width:520px){.pigeon-3d-dialog{padding:14px}.pigeon-3d-stage{height:48vh;min-height:270px}.pigeon-3d-card{padding:18px 12px}}
 
+
+.pigeon-3d-fallback{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;perspective:900px;color:#405366}
+.pigeon-3d-fallback svg{width:min(100%,680px);height:calc(100% - 30px);overflow:visible;touch-action:none}
+.pigeon-3d-fallback .bird-turn{transform-origin:50% 50%;transition:transform .05s linear}
+.pigeon-3d-fallback p{font-size:13px;margin:0 8px 8px}
 </style>
 </head>
 <body>
@@ -681,10 +686,23 @@ body.modal-open{overflow:hidden}
 </script>
 
 
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+<script>
 (() => {
+  const modal=document.getElementById('pigeon-3d-modal'), openBtn=document.getElementById('pigeon-3d-open'), closeBtn=document.getElementById('pigeon-3d-close'), stage=document.getElementById('pigeon-3d-stage');
+  let initialized=false, loading=false;
+  function fallback(){
+    stage.innerHTML='<div class="pigeon-3d-fallback" role="img" aria-label="تصویر نمایشی کبوتر قابل چرخش"><svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3f5f7"/><stop offset="1" stop-color="#8d9bab"/></linearGradient><linearGradient id="neck" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#48a4a4"/><stop offset=".55" stop-color="#776ca5"/><stop offset="1" stop-color="#d4dce4"/></linearGradient></defs><g class="bird-illustration"><ellipse cx="315" cy="354" rx="190" ry="25" fill="#8ea2b2" opacity=".25"/><g class="bird-turn"><path d="M190 265 Q120 290 75 330 Q145 330 225 295Z" fill="#8b98a8" stroke="#657487" stroke-width="4"/><path d="M190 265 Q125 310 95 324 M205 273 Q155 319 125 329 M220 280 Q180 321 155 330" fill="none" stroke="#cbd2db" stroke-width="7"/><ellipse cx="305" cy="245" rx="145" ry="100" fill="url(#body)" stroke="#68788a" stroke-width="4"/><path d="M255 183 Q345 170 403 235 Q345 292 250 309 Q285 248 255 183Z" fill="#aab5c2" stroke="#68788a" stroke-width="4"/><path d="M267 194 Q335 211 387 244 M265 216 Q331 234 374 258 M260 241 Q320 257 354 273" fill="none" stroke="#e1e6eb" stroke-width="8"/><path d="M357 196 Q355 130 400 103 Q440 88 465 123 Q482 151 457 178 L430 223Z" fill="url(#neck)" stroke="#657487" stroke-width="4"/><ellipse cx="437" cy="105" rx="48" ry="42" fill="url(#body)" stroke="#657487" stroke-width="4"/><path d="M477 103 L532 116 L480 130Z" fill="#d68b6c" stroke="#945b49" stroke-width="3"/><circle cx="455" cy="98" r="10" fill="#fff"/><circle cx="458" cy="98" r="5" fill="#1f2937"/><path d="M287 329 L287 365 M354 326 L354 365" stroke="#b66f5e" stroke-width="9" stroke-linecap="round"/><path d="M267 366 L310 366 M334 366 L377 366" stroke="#b66f5e" stroke-width="8" stroke-linecap="round"/></g></g></svg><p>برای چرخاندن، تصویر را با انگشت یا ماوس بکش.</p></div>';
+    const bird=stage.querySelector('.bird-turn'); let x=0,y=0,down=false;
+    stage.onpointerdown=e=>{down=true;x=e.clientX;y=e.clientY;stage.setPointerCapture(e.pointerId)};
+    stage.onpointermove=e=>{if(!down)return;const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;bird.style.transform='rotateY('+(dx*1.1)+'deg) rotateX('+(dy*-.6)+'deg)';};
+    stage.onpointerup=stage.onpointercancel=()=>{down=false};
+  }
+  async function init(){
+    if(initialized||loading)return; loading=true;
+    try {
+      const [THREE, controlsModule]=await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js')]);
+      const OrbitControls=controlsModule.OrbitControls;
+
   const modal=document.getElementById('pigeon-3d-modal'), openBtn=document.getElementById('pigeon-3d-open'), closeBtn=document.getElementById('pigeon-3d-close'), stage=document.getElementById('pigeon-3d-stage');
   let renderer,scene,camera,controls,raf,initialized=false;
   const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
@@ -725,7 +743,16 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
   function show(){modal.hidden=false;document.body.style.overflow='hidden';init();openBtn.setAttribute('aria-expanded','true');closeBtn.focus();}
   function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
   openBtn.addEventListener('click',show);closeBtn.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide();});
+  init();
   document.querySelectorAll('[data-pigeon-view]').forEach(btn=>btn.addEventListener('click',()=>{if(!controls)return;const v=btn.dataset.pigeonView;const target=new THREE.Vector3(0,1.45,0);let pos;if(v==='front')pos=new THREE.Vector3(0,2.8,6.5);else if(v==='side')pos=new THREE.Vector3(6.5,2.5,0);else if(v==='back')pos=new THREE.Vector3(0,2.6,-6.5);else if(v==='top')pos=new THREE.Vector3(0,7,.01);else pos=new THREE.Vector3(4.1,2.9,5.6);camera.position.copy(target.clone().add(pos));controls.target.copy(target);controls.update();}));
+
+      initialized=true;
+    } catch(err) { console.warn('3D pigeon module failed; showing interactive fallback.',err); fallback(); }
+    finally { loading=false; }
+  }
+  function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');closeBtn.focus();init();}
+  function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
+  openBtn.addEventListener('click',show);closeBtn.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide();});
 })();
 </script>
 
