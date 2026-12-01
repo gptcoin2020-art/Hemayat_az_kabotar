@@ -849,9 +849,9 @@ try {
       new ResizeObserver(resize).observe(stage); resize(); ready=true;
       const render=()=>{raf=requestAnimationFrame(render);controls.update();renderer.render(scene,camera);}; render();
     }catch(err){stage.innerHTML='<div style="padding:20px;color:white;direction:ltr;overflow-wrap:anywhere">3D error: '+String(err?.message||err)+'</div>';console.error(err);
-              
-  }
-  function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');init();if(renderer){setTimeout(()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},30);}closeBtn.focus();}
+      }
+}
+function show(){modal.hidden=false;document.body.style.overflow='hidden';openBtn.setAttribute('aria-expanded','true');init();if(renderer){setTimeout(()=>{const w=Math.max(stage.clientWidth,1),h=Math.max(stage.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},30);}closeBtn.focus();}
   function hide(){modal.hidden=true;document.body.style.overflow='';openBtn.setAttribute('aria-expanded','false');openBtn.focus();}
   openBtn.addEventListener('click',show);closeBtn.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)hide();});
   document.querySelectorAll('[data-pigeon-view]').forEach(btn=>btn.addEventListener('click',()=>{if(!camera||!controls)return;const v=btn.dataset.pigeonView;const poses={front:[-3.2,1.4,5.6],side:[-5.8,1.5,.1],back:[3.5,1.4,-5.5],top:[0,7,.01],reset:[-3.2,2.1,5.6]};camera.position.set(...poses[v]||poses.reset);controls.target.set(0,.1,0);controls.update();}));
