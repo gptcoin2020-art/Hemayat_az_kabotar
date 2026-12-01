@@ -694,16 +694,23 @@ body.modal-open{overflow:hidden}
 </script>
 
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+<script type="module">
+// Load the 3D engine from a second CDN if the primary one is blocked.
+let THREE, OrbitControls;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'));
+} catch (primaryError) {
+  try {
+    THREE = await import('https://esm.sh/three@0.160.0');
+    ({ OrbitControls } = await import('https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js?external=three'));
+  } catch (fallbackError) {
+    console.error('Could not load 3D libraries from either CDN', primaryError, fallbackError);
+    const stage = document.getElementById('pigeon-3d-stage');
+    if (stage) stage.innerHTML = '<p style="color:white;padding:24px;text-align:center">کتابخانهٔ سه‌بعدی از سرور بارگذاری نشد. اینترنت یا دسترسی به CDN را بررسی کن و صفحه را دوباره بارگذاری کن.</p>';
+    throw fallbackError;
   }
 }
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 (() => {
   const modal=document.getElementById('pigeon-3d-modal'), openBtn=document.getElementById('pigeon-3d-open'), closeBtn=document.getElementById('pigeon-3d-close'), stage=document.getElementById('pigeon-3d-stage');
   if(!modal||!openBtn||!closeBtn||!stage) return;
